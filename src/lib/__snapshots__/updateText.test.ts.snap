@@ -1,0 +1,567 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateUpdate > snapshots every audience for a periodic update > client 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Periodic update · Client
+All times UTC.
+
+This is the scheduled P1 incident update for Contoso Health.
+
+WHAT HAPPENED
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10[.]20[.]14[.]77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WHAT WE ARE DOING
+- Endpoint containment: In progress
+- Identity: In progress
+- Email purge: Blocked
+- Forensics: In progress
+- Comms: Done
+
+WHAT HAPPENS NEXT
+- Isolate FIN-SRV-02 and FIN-SRV-03 (target 09:35 UTC)
+- Purge 214 malicious messages from mailboxes (target 09:45 UTC)
+- Reset 12 privileged accounts (target 09:50 UTC)
+- Review inbox rule scope across 12 accounts (target 09:55 UTC)
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03
+- Purge 214 malicious messages from mailboxes
+- Reset 12 privileged accounts
+- Review inbox rule scope across 12 accounts
+- Collect EDR telemetry from 41 hosts
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+CONTACT
+Elena Petrova — Client contact (elena[.]petrova@example[.]com · +1-555-0164)
+"
+`;
+
+exports[`generateUpdate > snapshots every audience for a periodic update > executive 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Periodic update · Executive / CISO
+All times UTC.
+
+This is the scheduled P1 incident update for Contoso Health.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10[.]20[.]14[.]77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAM SUMMARY
+3 in progress, 1 blocked, 1 done
+Open actions: 10
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03
+- Purge 214 malicious messages from mailboxes
+- Reset 12 privileged accounts
+- Review inbox rule scope across 12 accounts
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+CONTACT
+Priya Raman — Incident commander (priya[.]raman@example[.]com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every audience for a periodic update > management 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Periodic update · Management
+All times UTC.
+
+This is the scheduled P1 incident update for Contoso Health.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10[.]20[.]14[.]77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10[.]20[.]14[.]77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya[.]raman@example[.]com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every audience for a periodic update > technical 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Periodic update · Technical team
+All times UTC.
+
+This is the scheduled P1 incident update for Contoso Health.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every type for the technical team > containment 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Containment achieved · Technical team
+All times UTC.
+
+Containment has been achieved for the P1 incident affecting Contoso Health. The team is now moving through eradication and recovery.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+CONTAINMENT EVIDENCE
+- Comms: done
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every type for the technical team > initial 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Initial notification · Technical team
+All times UTC.
+
+We are declaring a P1 major incident affecting Contoso Health. The team is mobilised and this is the initial notification.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every type for the technical team > major 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Major development · Technical team
+All times UTC.
+
+There has been a major development in the P1 incident affecting Contoso Health.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every type for the technical team > periodic 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Periodic update · Technical team
+All times UTC.
+
+This is the scheduled P1 incident update for Contoso Health.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
+
+exports[`generateUpdate > snapshots every type for the technical team > resolution 1`] = `
+"INCIDENT UPDATE — P1 INC-2026-0007
+Contoso Health — Ransomware precursor activity on Contoso Health file servers
+Resolution / closure · Technical team
+All times UTC.
+
+The P1 incident affecting Contoso Health has been resolved and is being closed.
+
+WHAT WE KNOW
+The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers show renamed files with a .locked extension. No data exfiltration has been confirmed yet.
+
+CURRENT HYPOTHESIS
+A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor appears to be moving laterally from an unmanaged workstation before deploying the payload.
+
+IMPACT
+Finance file shares for 480 staff are unavailable. Payroll processing for the current cycle is at risk. No patient-facing clinical systems are affected.
+
+CURRENT STATUS
+Phase: Contained
+Priority: P1
+Declared: 09 Dec 2026, 08:46 UTC
+Elapsed: 1h 14m
+
+WORKSTREAMS
+- Endpoint containment — In progress — owner Marcus Webb — Both servers isolated; EDR sweep on 41 hosts at 62 percent.
+- Identity — In progress — owner Dana Ilyas — 12 privileged accounts reset; token issuance under review.
+- Email purge — Blocked — owner Sam Okafor — Waiting on Exchange admin approval to purge 214 messages.
+- Forensics — In progress — owner Lena Fischer — Memory capture complete on FIN-SRV-02; disk imaging 41 percent.
+- Comms — Done — owner Ravi Menon — Client and executive notifications sent; cadence agreed at 30 minutes.
+
+ACTIONS IN PROGRESS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb — due 09:35 UTC
+- Purge 214 malicious messages from mailboxes — Sam Okafor — due 09:45 UTC
+- Reset 12 privileged accounts — Dana Ilyas — due 09:50 UTC
+- Review inbox rule scope across 12 accounts — Sam Okafor — due 09:55 UTC
+- Collect EDR telemetry from 41 hosts — Marcus Webb — due 10:30 UTC
+- Agree the business impact statement — Ravi Menon — due 10:45 UTC
+- Rotate service account credentials — Dana Ilyas — due 11:00 UTC
+- Validate backups for the finance file share — Marcus Webb — due 11:15 UTC
+- Notify the cyber insurer — Aisha Khan — due 11:30 UTC
+- Preserve firewall and proxy logs for 10.20.14.77 — Lena Fischer — due 12:00 UTC
+
+DECISIONS
+- 09:16 UTC — Isolate FIN-SRV-02 and FIN-SRV-03 from the network (Priya Raman) — Lateral movement attempts observed; containment outweighs the availability impact.
+- 09:27 UTC — Keep the client update cadence at 30 minutes until containment is confirmed (Ravi Menon) — The client asked for a predictable cadence; we have enough verified facts for each update.
+- 09:29 UTC — Engage Litware forensics under the retainer (Aisha Khan) — Internal capacity is insufficient for disk-level forensics within the SLA.
+
+CONTAINMENT EVIDENCE
+- Comms: done
+
+SLA RESULTS
+- Acknowledge: met (target 15 min)
+- Notify client: met (target 60 min)
+- First update: met (target 30 min)
+
+NEXT STEPS
+- Isolate FIN-SRV-02 and FIN-SRV-03 — Marcus Webb
+- Purge 214 malicious messages from mailboxes — Sam Okafor
+- Reset 12 privileged accounts — Dana Ilyas
+- Review inbox rule scope across 12 accounts — Sam Okafor
+- Collect EDR telemetry from 41 hosts — Marcus Webb
+
+NEXT UPDATE
+Next update due 09 Dec 2026, 10:03 UTC (in 3m 00s).
+
+BRIDGE
+Call: https://meet.example.com/contoso-p1-bridge
+Dial-in: +1-555-0199 · PIN 4412
+Chat: #inc-contoso-p1
+
+CONTACT
+Priya Raman — Incident commander (priya.raman@example.com · +1-555-0142)
+"
+`;
