@@ -48,9 +48,12 @@ describe("createSampleIncident", () => {
     };
     expect(byTitle("Isolate FIN-SRV-02 and FIN-SRV-03")?.status).toBe("done");
     expect(byTitle("Reset 12 privileged accounts")?.status).toBe("done");
+    expect(byTitle("Capture memory on FIN-SRV-02")?.status).toBe("done");
     expect(incident.decisions.some((decision) => decision.decision.includes("Isolate FIN-SRV-02"))).toBe(true);
-    const identity = incident.workstreams.find((workstream) => workstream.name === "Identity");
-    expect(identity?.note).toContain("12 privileged accounts reset");
+    const notes = incident.workstreams.map((workstream) => workstream.note).join(" ");
+    expect(notes).toContain("Both servers isolated");
+    expect(notes).toContain("12 privileged accounts reset");
+    expect(notes).toContain("Memory capture complete");
   });
 
   it("keeps the event log in chronological order with an append-only shape", () => {
