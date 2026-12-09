@@ -14,10 +14,10 @@ export default function TopBar() {
           Privacy: runs locally
         </span>
         <a
-          href="#"
+          href="https://github.com/notraceworm-dev/incident-commander-console"
           className="btn btn-ghost"
-          aria-label="Source (placeholder link)"
-          title="Source repository placeholder"
+          aria-label="Source code on GitHub"
+          title="Source repository on GitHub"
         >
           <Code2 className="h-4 w-4" aria-hidden="true" />
           Source
