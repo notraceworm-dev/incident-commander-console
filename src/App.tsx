@@ -69,8 +69,7 @@ export default function App() {
     content = (
       <Composer
         incident={selected}
-        onMarkSent={(input) => {
-          const at = new Date().toISOString();
+        onMarkSent={(input, at) => {
           updateIncident(selected.id, (current) => {
             const author =
               current.roles.find((role) => role.kind === "incident_commander")?.person || "Incident commander";

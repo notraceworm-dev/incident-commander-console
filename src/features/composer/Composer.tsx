@@ -14,7 +14,7 @@ const AUDIENCES: Audience[] = ["technical", "management", "executive", "client"]
 
 interface Props {
   incident: MajorIncident;
-  onMarkSent: (input: { type: UpdateType; audience: Audience; text: string }) => void;
+  onMarkSent: (input: { type: UpdateType; audience: Audience; text: string }, at: string) => void;
   onNavigate: (section: IncidentSection) => void;
   onBack: () => void;
 }
@@ -46,9 +46,11 @@ export default function Composer({ incident, onMarkSent, onNavigate, onBack }: P
       setError("Write the update before marking it sent.");
       return;
     }
-    onMarkSent({ type, audience, text });
+    const at = new Date().toISOString();
+    onMarkSent({ type, audience, text }, at);
     setSentNotice(`${UPDATE_TYPE_LABELS[type]} to ${AUDIENCE_LABELS[audience]} marked as sent. The countdown restarted.`);
-    setText(generateUpdate(incident, type, audience, Date.now()));
+    // Regenerate from the state the send produced so the next-update line is accurate.
+    setText(generateUpdate({ ...incident, cadenceAnchorAt: at }, type, audience, Date.now()));
   };
 
   return (
