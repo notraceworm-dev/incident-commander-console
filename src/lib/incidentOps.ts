@@ -68,6 +68,7 @@ export function createIncident(input: DeclareInput, ordinal = 1): MajorIncident 
       contact: "",
       assignedAt: kind === "incident_commander" ? now : null,
     })),
+    iocs: [],
     workstreams: [],
     actions: [],
     decisions: [],
@@ -257,3 +258,4 @@ export function phaseIndex(phase: Phase): number {
 export { addAction, setActionStatus } from "./actionOps";
 export { addWorkstream, updateWorkstream, type WorkstreamPatch } from "./workstreamOps";
 export { addDecision, updateRole } from "./peopleOps";
+export { addIoc, removeIoc } from "./iocOps";

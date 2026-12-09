@@ -1,4 +1,4 @@
-import type { ActionPriority, ActionStatus, MajorIncident } from "../data/schema";
+import type { ActionKind, ActionPriority, ActionStatus, MajorIncident } from "../data/schema";
 import { appendEvent, createEvent } from "./events";
 import { createId } from "./id";
 import { sanitizeLine } from "./text";
@@ -9,18 +9,27 @@ function commit(incident: MajorIncident, event: ReturnType<typeof createEvent>):
 
 export function addAction(
   incident: MajorIncident,
-  input: { title: string; owner: string; workstreamId: string | null; priority: ActionPriority; dueAt: string },
+  input: {
+    title: string;
+    owner: string;
+    workstreamId: string | null;
+    priority: ActionPriority;
+    dueAt: string;
+    kind?: ActionKind;
+  },
   author: string,
   at: string,
 ): MajorIncident {
   const title = sanitizeLine(input.title, 200);
   if (!title) throw new Error("An action needs a title");
+  const kind = input.kind ?? "action";
   const action = {
-    id: createId("act"),
+    id: createId(kind === "decision" ? "dec" : "act"),
     title,
     owner: sanitizeLine(input.owner, 120),
     workstreamId: input.workstreamId,
     priority: input.priority,
+    kind,
     dueAt: new Date(input.dueAt).toISOString(),
     status: "open" as ActionStatus,
     createdAt: new Date(at).toISOString(),
@@ -28,7 +37,12 @@ export function addAction(
   };
   return commit(
     { ...incident, actions: [...incident.actions, action] },
-    createEvent("action_add", `Action added: ${title} (owner ${action.owner || "unassigned"})`, author, at),
+    createEvent(
+      "action_add",
+      `${kind === "decision" ? "Decision needed" : "Action"} added: ${title} (owner ${action.owner || "unassigned"})`,
+      author,
+      at,
+    ),
   );
 }
 
@@ -48,6 +62,11 @@ export function setActionStatus(
   );
   return commit(
     { ...incident, actions },
-    createEvent("action_update", `Action "${existing.title}" marked ${status.replace("_", " ")}`, author, at),
+    createEvent(
+      "action_update",
+      `${existing.kind === "decision" ? "Decision needed" : "Action"} "${existing.title}" marked ${status.replace("_", " ")}`,
+      author,
+      at,
+    ),
   );
 }

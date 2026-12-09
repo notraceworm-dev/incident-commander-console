@@ -11,14 +11,16 @@ describe("WarRoom", () => {
 
     expect(screen.getByText(/next update in/i)).toBeInTheDocument();
     expect(screen.getByText(/due soon/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/10\[\.\]20\[\.\]14\[\.\]77/).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/10\.20\.14\.77/)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/10\.20\.14\.77/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/10\[\.\]20\[\.\]14\[\.\]77/)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/203\[\.\]0\[\.\]113\[\.\]45/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/203\.0\.113\.45/)).not.toBeInTheDocument();
 
     const overdueBadges = screen.getAllByText("Overdue");
     expect(overdueBadges.length).toBeGreaterThan(0);
 
     const rows = screen.getAllByRole("row").slice(1);
-    expect(rows[0]).toHaveTextContent(/Isolate FIN-SRV-02/);
+    expect(rows[0]).toHaveTextContent(/Purge 214 malicious messages/);
   });
 
   it("edits the summary inline and appends a log entry", async () => {
@@ -80,6 +82,41 @@ describe("WarRoom", () => {
 
     expect((await screen.findAllByText("P2")).length).toBeGreaterThan(0);
     expect((await screen.findAllByText(/Priority changed from P1 to P2/)).length).toBeGreaterThan(0);
+  });
+
+  it("adds a decision-needed item for the executive update", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await loadSample(user);
+
+    await user.selectOptions(screen.getByLabelText(/^type$/i), "decision");
+    await user.type(screen.getByLabelText(/^decision needed$/i), "Approve overtime for weekend restoration");
+    await user.click(screen.getByRole("button", { name: /add action/i }));
+    expect(screen.getByText("Approve overtime for weekend restoration")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /update composer/i }));
+    await user.selectOptions(screen.getByLabelText(/audience/i), "executive");
+    const textarea = screen.getByLabelText(/update text/i) as HTMLTextAreaElement;
+    expect(textarea.value).toContain("DECISIONS NEEDED FROM THE EXECUTIVE");
+    expect(textarea.value).toContain("Approve overtime for weekend restoration");
+  });
+
+  it("shows known IOCs defanged while keeping internal addresses real", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await loadSample(user);
+
+    expect(screen.getByRole("heading", { name: /known iocs/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/203\[\.\]0\[\.\]113\[\.\]45/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/10\.20\.14\.77/).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
+    const iocDialog = dialog();
+    await user.selectOptions(iocDialog.getByLabelText(/^type$/i), "ip");
+    await user.type(iocDialog.getByLabelText(/real value/i), "198.51.100.9");
+    await user.type(iocDialog.getByLabelText(/note/i), "Secondary beacon destination");
+    await user.click(iocDialog.getByRole("button", { name: /add ioc/i }));
+    expect((await screen.findAllByText(/198\[\.\]51\[\.\]100\[\.\]9/)).length).toBeGreaterThan(0);
   });
 
   it("toggles presentation mode", async () => {

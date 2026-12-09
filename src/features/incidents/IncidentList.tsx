@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FlaskConical, Plus, Trash2 } from "lucide-react";
 import type { MajorIncident } from "../../data/schema";
 import { PhaseBadge, PriorityBadge } from "../../components/Badges";
+import SafeText from "../../components/SafeText";
 import Modal from "../../components/Modal";
 import { useNow } from "../../hooks/useNow";
 import { cadenceInfo, incidentDurationMs } from "../../lib/cadence";
@@ -202,9 +203,13 @@ function IncidentTable({
               <tr key={incident.id}>
                 <td>
                   <div className="font-mono text-xs text-muted">{incident.caseNumber}</div>
-                  <div className="font-medium">{incident.title}</div>
+                  <div className="font-medium">
+                    <SafeText text={incident.title} iocs={incident.iocs} />
+                  </div>
                 </td>
-                <td className="text-sm">{incident.client}</td>
+                <td className="text-sm">
+                  <SafeText text={incident.client} iocs={incident.iocs} />
+                </td>
                 <td>
                   <PriorityBadge priority={incident.priority} />
                 </td>

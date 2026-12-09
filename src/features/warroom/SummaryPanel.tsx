@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
-import type { MajorIncident } from "../../data/schema";
+import type { Ioc, MajorIncident } from "../../data/schema";
 import type { EditableField } from "../../lib/incidentOps";
 import SafeText from "../../components/SafeText";
 
@@ -29,6 +29,7 @@ export default function SummaryPanel({ incident, onSave }: Props) {
             label={label}
             hint={hint}
             value={incident[field]}
+            iocs={incident.iocs}
             onSave={(value) => onSave(field, value)}
           />
         ))}
@@ -42,12 +43,14 @@ function EditableField({
   label,
   hint,
   value,
+  iocs,
   onSave,
 }: {
   id: string;
   label: string;
   hint: string;
   value: string;
+  iocs: readonly Ioc[];
   onSave: (value: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -105,7 +108,7 @@ function EditableField({
         </div>
       ) : (
         <p className="text-sm text-fg">
-          <SafeText text={value || "Not recorded yet."} multiline className={value ? "" : "text-faint"} />
+          <SafeText text={value || "Not recorded yet."} iocs={iocs} multiline className={value ? "" : "text-faint"} />
         </p>
       )}
       <p className="mt-1 text-xs text-faint">{hint}</p>

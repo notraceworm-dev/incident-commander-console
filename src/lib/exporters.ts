@@ -3,6 +3,7 @@ import {
   ACTION_STATUS_LABELS,
   AUDIENCE_LABELS,
   EVENT_TYPE_LABELS,
+  IOC_TYPE_LABELS,
   ROLE_LABELS,
   UPDATE_TYPE_LABELS,
   WORKSTREAM_LABELS,
@@ -25,12 +26,13 @@ export function eventLogCsv(incident: MajorIncident): string {
 
 export function actionsCsv(incident: MajorIncident): string {
   const rows: string[][] = [
-    ["Action", "Owner", "Workstream", "Priority", "Due (UTC)", "Status", "Created (UTC)", "Completed (UTC)"],
+    ["Action", "Type", "Owner", "Workstream", "Priority", "Due (UTC)", "Status", "Created (UTC)", "Completed (UTC)"],
   ];
   for (const action of incident.actions) {
     const workstream = incident.workstreams.find((item) => item.id === action.workstreamId);
     rows.push([
       action.title,
+      action.kind === "decision" ? "Decision needed" : "Action",
       action.owner,
       workstream?.name ?? "",
       action.priority,
@@ -99,6 +101,18 @@ export function postIncidentMarkdown(
   lines.push(incident.hypothesis || "No hypothesis was recorded.");
   lines.push("");
 
+  lines.push("## Known IOCs");
+  lines.push("");
+  if (incident.iocs.length === 0) lines.push("No IOCs were recorded.");
+  else {
+    lines.push("| Type | Value | Note |");
+    lines.push("| --- | --- | --- |");
+    for (const ioc of incident.iocs) {
+      lines.push(`| ${IOC_TYPE_LABELS[ioc.type]} | \`${mdCell(ioc.value)}\` | ${mdCell(ioc.note) || "—"} |`);
+    }
+  }
+  lines.push("");
+
   lines.push("## Roles");
   lines.push("");
   lines.push("| Role | Person | Contact | Assigned |");
@@ -141,11 +155,13 @@ export function postIncidentMarkdown(
   lines.push("");
   if (incident.actions.length === 0) lines.push("No actions were recorded.");
   else {
-    lines.push("| Action | Owner | Priority | Due | Status |");
-    lines.push("| --- | --- | --- | --- | --- |");
+    lines.push("| Action | Type | Owner | Priority | Due | Status |");
+    lines.push("| --- | --- | --- | --- | --- | --- |");
     for (const action of incident.actions) {
       lines.push(
-        `| ${mdCell(action.title)} | ${mdCell(action.owner) || "—"} | ${action.priority} | ${formatDateTime(
+        `| ${mdCell(action.title)} | ${action.kind === "decision" ? "Decision needed" : "Action"} | ${
+          mdCell(action.owner) || "—"
+        } | ${action.priority} | ${formatDateTime(
           action.dueAt,
           tz,
         )} | ${ACTION_STATUS_LABELS[action.status]}${action.completedAt ? ` (${formatDateTime(action.completedAt, tz)})` : ""} |`,

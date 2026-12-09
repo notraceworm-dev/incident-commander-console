@@ -17,7 +17,10 @@ describe("Composer", () => {
     expect((textarea as HTMLTextAreaElement).value).toContain("Major development");
     await user.selectOptions(screen.getByLabelText(/audience/i), "client");
     expect((textarea as HTMLTextAreaElement).value).toContain("WHAT WE ARE DOING");
-    expect((textarea as HTMLTextAreaElement).value).toContain("10[.]20[.]14[.]77");
+    expect((textarea as HTMLTextAreaElement).value).toContain("10.20.14.77");
+    expect((textarea as HTMLTextAreaElement).value).toContain("203[.]0[.]113[.]45");
+    expect((textarea as HTMLTextAreaElement).value).not.toContain("203.0.113.45");
+    expect((textarea as HTMLTextAreaElement).value).toContain("elena.petrova@example.com");
 
     await user.click(screen.getByRole("button", { name: /mark as sent/i }));
     expect(await screen.findByRole("status")).toHaveTextContent(/marked as sent/i);

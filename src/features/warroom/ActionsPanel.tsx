@@ -1,22 +1,26 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import type { ActionPriority, ActionStatus, IncidentAction, MajorIncident } from "../../data/schema";
+import type { ActionKind, ActionPriority, ActionStatus, IncidentAction, MajorIncident } from "../../data/schema";
+import { ACTION_KIND_LABELS } from "../../data/schema";
 import { ActionPriorityBadge, ActionStatusBadge, OverdueBadge } from "../../components/Badges";
 import SafeText from "../../components/SafeText";
 import { actionCounts, isActionOverdue, sortActions, type ActionSort } from "../../lib/actions";
 import { formatDateTime } from "../../lib/time";
 import { defaultDueInput, localInputToIso } from "../../utils/datetime";
 
+export interface NewActionInput {
+  title: string;
+  owner: string;
+  workstreamId: string | null;
+  priority: ActionPriority;
+  kind: ActionKind;
+  dueAt: string;
+}
+
 interface Props {
   incident: MajorIncident;
   now: number;
-  onAdd: (input: {
-    title: string;
-    owner: string;
-    workstreamId: string | null;
-    priority: ActionPriority;
-    dueAt: string;
-  }) => void;
+  onAdd: (input: NewActionInput) => void;
   onSetStatus: (actionId: string, status: ActionStatus) => void;
 }
 
@@ -26,6 +30,7 @@ export default function ActionsPanel({ incident, now, onAdd, onSetStatus }: Prop
   const [owner, setOwner] = useState("");
   const [workstreamId, setWorkstreamId] = useState("");
   const [priority, setPriority] = useState<ActionPriority>("medium");
+  const [kind, setKind] = useState<ActionKind>("action");
   const [due, setDue] = useState(defaultDueInput(30));
   const [error, setError] = useState("");
 
@@ -44,7 +49,7 @@ export default function ActionsPanel({ incident, now, onAdd, onSetStatus }: Prop
       return;
     }
     setError("");
-    onAdd({ title, owner, workstreamId: workstreamId || null, priority, dueAt });
+    onAdd({ title, owner, workstreamId: workstreamId || null, priority, kind, dueAt });
     setTitle("");
     setOwner("");
   };
@@ -116,10 +121,10 @@ export default function ActionsPanel({ incident, now, onAdd, onSetStatus }: Prop
             Shortcut <kbd className="kbd">a</kbd> focuses this form
           </span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
           <div className="sm:col-span-2">
             <label htmlFor="action-title" className="label">
-              Action
+              {kind === "decision" ? "Decision needed" : "Action"}
             </label>
             <input
               id="action-title"
@@ -176,6 +181,20 @@ export default function ActionsPanel({ incident, now, onAdd, onSetStatus }: Prop
               <option value="low">Low</option>
             </select>
           </div>
+          <div>
+            <label htmlFor="action-kind" className="label">
+              Type
+            </label>
+            <select
+              id="action-kind"
+              className="select"
+              value={kind}
+              onChange={(event) => setKind(event.target.value as ActionKind)}
+            >
+              <option value="action">Action</option>
+              <option value="decision">Decision needed</option>
+            </select>
+          </div>
           <div className="sm:col-span-2">
             <label htmlFor="action-due" className="label">
               Due
@@ -222,9 +241,12 @@ function ActionRow({
     <tr className={overdue ? "border-l-2 border-l-bad" : undefined}>
       <td>
         <div className="font-medium">
-          <SafeText text={action.title} />
+          <SafeText text={action.title} iocs={incident.iocs} />
         </div>
-        {workstream && <div className="text-xs text-muted">{workstream.name}</div>}
+        <div className="mt-1 flex flex-wrap gap-1">
+          {action.kind === "decision" && <span className="badge badge-warn">{ACTION_KIND_LABELS.decision}</span>}
+          {workstream && <span className="text-xs text-muted">{workstream.name}</span>}
+        </div>
       </td>
       <td className="text-sm">{action.owner ? <SafeText text={action.owner} /> : <span className="text-faint">Unassigned</span>}</td>
       <td className={`whitespace-nowrap text-sm ${overdue ? "text-bad" : ""}`}>

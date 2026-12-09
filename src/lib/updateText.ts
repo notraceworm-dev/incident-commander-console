@@ -1,15 +1,10 @@
 import type { Audience, MajorIncident, UpdateType } from "../data/schema";
-import {
-  AUDIENCE_LABELS,
-  ROLE_LABELS,
-  UPDATE_TYPE_LABELS,
-  WORKSTREAM_LABELS,
-} from "../data/schema";
-import { cadenceInfo, incidentDurationMs } from "./cadence";
+import { AUDIENCE_LABELS, ROLE_LABELS, UPDATE_TYPE_LABELS, WORKSTREAM_LABELS } from "../data/schema";
+import { cadenceInfo } from "./cadence";
 import { slaResults } from "./sla";
-import { defang } from "./text";
-import { formatDateTime, formatDuration, formatTime, zoneName } from "./time";
-import { sortActions } from "./actions";
+import { defangKnownIocs } from "./text";
+import { formatDateTime, zoneName } from "./time";
+import { isActionOverdue, sortActions } from "./actions";
 
 export interface UpdateOptions {
   /** IANA zone used for every absolute time in the text. Defaults to the browser zone. */
@@ -38,6 +33,18 @@ function bullet(lines: readonly string[]): string {
   return lines.length > 0 ? lines.join("\n") : "- None recorded.";
 }
 
+/** First `count` sentences, used to keep the executive situation to 2–3 sentences. */
+function firstSentences(text: string, count: number): string {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => sentence.trim().length > 0)
+    .slice(0, count)
+    .join(" ")
+    .trim();
+}
+
+const CONTAINED_PHASES = new Set(["Contained", "Eradicating", "Recovering", "Monitoring", "Closed"]);
+
 export function generateUpdate(
   incident: MajorIncident,
   type: UpdateType,
@@ -46,11 +53,43 @@ export function generateUpdate(
   options: UpdateOptions = {},
 ): string {
   const tz = options.timeZone;
-  const humanise = audience === "technical" ? (value: string) => value : defang;
+  const humanise = (value: string): string => defangKnownIocs(value, incident.iocs);
   const cadence = cadenceInfo(incident, now);
   const closed = incident.phase === "Closed";
-  const elapsed = formatDuration(incidentDurationMs(incident, now));
+  const isClient = audience === "client";
+  const isExecutive = audience === "executive";
+  const isInternal = audience === "technical" || audience === "management";
   const blocks: string[] = [];
+
+  const statusLines = [
+    `Phase: ${incident.phase}`,
+    `Priority: ${incident.priority}`,
+    `Declared: ${formatDateTime(incident.declaredAt, tz)}`,
+  ];
+  if (closed && incident.closedAt) statusLines.push(`Closed: ${formatDateTime(incident.closedAt, tz)}`);
+
+  const sorted = sortActions(incident.actions, now, "due").filter((action) => action.status !== "done");
+  const tasks = sorted.filter((action) => action.kind !== "decision");
+  const overdueTasks = tasks.filter((action) => isActionOverdue(action, now));
+  const upcomingTasks = tasks.filter((action) => !isActionOverdue(action, now));
+  const decisionActions = sorted.filter((action) => action.kind === "decision");
+
+  const nextUpdateBlock = (): string => {
+    if (closed) return "NEXT UPDATE\nNo further updates are scheduled — the incident is closed.";
+    if (cadence.remainingMs >= 0) {
+      return `NEXT UPDATE\nNext update due ${formatDateTime(cadence.dueAt, tz)}.`;
+    }
+    if (isClient || isExecutive) return "NEXT UPDATE\nThe next update is in preparation.";
+    return `NEXT UPDATE\nNext update was due ${formatDateTime(cadence.dueAt, tz)} and has not been sent yet.`;
+  };
+
+  const contactBlock = (kind: "client_contact" | "incident_commander"): string => {
+    const contact = incident.roles.find((role) => role.kind === kind);
+    return (
+      `CONTACT\n${contact?.person || "Unassigned"} — ${ROLE_LABELS[kind]}` +
+      `${contact?.contact ? ` (${contact.contact})` : ""}`
+    );
+  };
 
   blocks.push(
     [
@@ -63,71 +102,131 @@ export function generateUpdate(
 
   blocks.push(OPENING[type](incident));
 
-  const isClient = audience === "client";
-  const isExecutive = audience === "executive";
+  if (isExecutive) {
+    const facts = firstSentences(incident.summary, 2);
+    blocks.push(
+      `SITUATION\nWe are managing a ${incident.priority} incident for ${humanise(incident.client)}, currently in the ` +
+        `${incident.phase} phase.${facts ? ` ${humanise(facts)}` : ""}`,
+    );
+    blocks.push(`BUSINESS IMPACT\n${humanise(incident.impact) || DEFAULT_IMPACT}`);
+
+    const contained = incident.actions
+      .filter(
+        (action) =>
+          action.status === "done" &&
+          action.kind === "action" &&
+          /isolat|contain|block|reset|revoke|disable|purge/i.test(action.title),
+      )
+      .slice(0, 4)
+      .map((action) => `- ${humanise(action.title)} — completed ${formatDateTime(action.completedAt ?? action.dueAt, tz)}`);
+    blocks.push(
+      `WHAT HAS BEEN CONTAINED\n${contained.length > 0 ? contained.join("\n") : "- Containment is still in progress."}`,
+    );
+
+    const risks: string[] = [];
+    const blocked = incident.workstreams.filter((workstream) => workstream.status === "blocked");
+    if (blocked.length > 0) {
+      const names = blocked.map((workstream) => workstream.name).join(", ");
+      risks.push(
+        `${names} ${blocked.length === 1 ? "is" : "are"} blocked` +
+          `${blocked[0].note ? ` — ${blocked[0].note}` : "."}`,
+      );
+    }
+    if (overdueTasks.length > 0) {
+      risks.push(
+        `${overdueTasks.length} open action${overdueTasks.length === 1 ? " is" : "s are"} overdue, including "${overdueTasks[0].title}"`,
+      );
+    }
+    if (!CONTAINED_PHASES.has(incident.phase)) risks.push("Containment is not yet confirmed.");
+    blocks.push(
+      `TOP RISKS\n${(risks.length > 0 ? risks : ["No material residual risk recorded."])
+        .slice(0, 3)
+        .map((risk) => `- ${humanise(risk)}`)
+        .join("\n")}`,
+    );
+
+    const decisionLines = decisionActions.map((action) => {
+      const deadline = formatDateTime(action.dueAt, tz);
+      const timing = isActionOverdue(action, now) ? `deadline ${deadline} has passed` : `needed by ${deadline}`;
+      return `- ${humanise(action.title)} — owner ${humanise(action.owner) || "unassigned"} — ${timing}`;
+    });
+    blocks.push(
+      `DECISIONS NEEDED FROM THE EXECUTIVE\n${
+        decisionLines.length > 0 ? decisionLines.join("\n") : "- No executive decisions are pending."
+      }`,
+    );
+
+    blocks.push(nextUpdateBlock());
+    blocks.push(contactBlock("incident_commander"));
+    return `${blocks.join("\n\n")}\n`;
+  }
 
   blocks.push(
     `${isClient ? "WHAT HAPPENED" : "WHAT WE KNOW"}\n${humanise(incident.summary) || DEFAULT_SUMMARY}`,
   );
 
-  if (!isClient && !isExecutive) {
+  if (!isClient) {
     blocks.push(`CURRENT HYPOTHESIS\n${humanise(incident.hypothesis) || DEFAULT_HYPOTHESIS}`);
   }
 
   blocks.push(`IMPACT\n${humanise(incident.impact) || DEFAULT_IMPACT}`);
-
-  const statusLines = [
-    `Phase: ${incident.phase}`,
-    `Priority: ${incident.priority}`,
-    `Declared: ${formatDateTime(incident.declaredAt, tz)}`,
-    `Elapsed: ${elapsed}`,
-  ];
-  if (closed && incident.closedAt) statusLines.push(`Closed: ${formatDateTime(incident.closedAt, tz)}`);
   blocks.push(`CURRENT STATUS\n${statusLines.join("\n")}`);
 
-  if (isExecutive) {
-    const counts = incident.workstreams.reduce<Record<string, number>>((acc, workstream) => {
-      acc[workstream.status] = (acc[workstream.status] ?? 0) + 1;
-      return acc;
-    }, {});
-    const summary = (Object.keys(counts) as (keyof typeof WORKSTREAM_LABELS)[])
-      .map((status) => `${counts[status]} ${WORKSTREAM_LABELS[status].toLowerCase()}`)
-      .join(", ");
-    blocks.push(
-      `WORKSTREAM SUMMARY\n${summary || "No workstreams recorded."}\n` +
-        `Open actions: ${incident.actions.filter((action) => action.status !== "done").length}`,
-    );
-  } else if (!isClient) {
-    const workstreams = incident.workstreams.map(
-      (workstream) =>
-        `- ${humanise(workstream.name)} — ${WORKSTREAM_LABELS[workstream.status]}` +
-        `${workstream.owner ? ` — owner ${humanise(workstream.owner)}` : ""}` +
-        `${workstream.note ? ` — ${humanise(workstream.note)}` : ""}`,
-    );
-    blocks.push(`WORKSTREAMS\n${bullet(workstreams)}`);
-  } else {
+  if (isClient) {
     const workstreams = incident.workstreams.map(
       (workstream) => `- ${humanise(workstream.name)}: ${WORKSTREAM_LABELS[workstream.status]}`,
     );
     blocks.push(`WHAT WE ARE DOING\n${bullet(workstreams)}`);
+
+    const groups: string[] = [];
+    if (overdueTasks.length > 0) {
+      groups.push(
+        `In progress (taking longer than planned):\n${overdueTasks
+          .slice(0, 4)
+          .map((action) => `- ${humanise(action.title)}`)
+          .join("\n")}`,
+      );
+    }
+    if (upcomingTasks.length > 0) {
+      groups.push(`Planned:\n${upcomingTasks
+        .slice(0, 4)
+        .map((action) => `- ${humanise(action.title)}`)
+        .join("\n")}`);
+    }
+    blocks.push(
+      `WHAT HAPPENS NEXT\n${groups.length > 0 ? groups.join("\n") : "- No open actions; the team is monitoring."}`,
+    );
+    blocks.push(nextUpdateBlock());
+    blocks.push(contactBlock("client_contact"));
+    return `${blocks.join("\n\n")}\n`;
   }
 
-  const sorted = sortActions(incident.actions, now, "due").filter((action) => action.status !== "done");
-  const actionLines = (isClient || isExecutive ? sorted.slice(0, 4) : sorted).map((action) => {
-    const due = formatTime(action.dueAt, tz);
-    if (isClient) return `- ${humanise(action.title)} (target ${due})`;
-    if (isExecutive) return `- ${humanise(action.title)}`;
-    return `- ${humanise(action.title)} — ${humanise(action.owner) || "unassigned"} — due ${due}`;
-  });
-  blocks.push(
-    `${isClient ? "WHAT HAPPENS NEXT" : "ACTIONS IN PROGRESS"}\n${actionLines.length > 0 ? actionLines.join("\n") : "- No open actions."}`,
+  const workstreamLines = incident.workstreams.map(
+    (workstream) =>
+      `- ${humanise(workstream.name)} — ${WORKSTREAM_LABELS[workstream.status]}` +
+      `${workstream.owner ? ` — owner ${humanise(workstream.owner)}` : ""}` +
+      `${workstream.note ? ` — ${humanise(workstream.note)}` : ""}`,
   );
+  blocks.push(`WORKSTREAMS\n${bullet(workstreamLines)}`);
 
-  const recentDecisions = [...incident.decisions].slice(-3);
-  if (!isClient && recentDecisions.length > 0) {
-    const decisionLines = recentDecisions.map(
+  const actionLines = [
+    ...overdueTasks.map(
+      (action) =>
+        `- OVERDUE since ${formatDateTime(action.dueAt, tz)} — ${humanise(action.title)} — ${
+          humanise(action.owner) || "unassigned"
+        }`,
+    ),
+    ...upcomingTasks.map(
+      (action) =>
+        `- ${humanise(action.title)} — ${humanise(action.owner) || "unassigned"} — due ${formatDateTime(action.dueAt, tz)}`,
+    ),
+  ];
+  blocks.push(`ACTIONS IN PROGRESS\n${actionLines.length > 0 ? actionLines.join("\n") : "- No open actions."}`);
+
+  if (incident.decisions.length > 0) {
+    const decisionLines = incident.decisions.map(
       (decision) =>
-        `- ${formatTime(decision.at, tz)} — ${humanise(decision.decision)} (${humanise(decision.madeBy)})` +
+        `- ${formatDateTime(decision.at, tz)} — ${humanise(decision.decision)} (${humanise(decision.madeBy)})` +
         `${decision.rationale ? ` — ${humanise(decision.rationale)}` : ""}`,
     );
     blocks.push(`DECISIONS\n${decisionLines.join("\n")}`);
@@ -144,7 +243,7 @@ export function generateUpdate(
     );
   }
 
-  if (type === "resolution") {
+  if (type === "resolution" && isInternal) {
     const sla = slaResults(incident, now);
     blocks.push(
       `SLA RESULTS\n${sla
@@ -153,26 +252,9 @@ export function generateUpdate(
     );
   }
 
-  const nextSteps = sorted.slice(0, 5);
-  if (nextSteps.length > 0 && !isExecutive) {
-    blocks.push(
-      `NEXT STEPS\n${nextSteps
-        .map((action) => `- ${humanise(action.title)}${isClient ? "" : ` — ${humanise(action.owner) || "unassigned"}`}`)
-        .join("\n")}`,
-    );
-  }
+  blocks.push(nextUpdateBlock());
 
-  if (closed) {
-    blocks.push("NEXT UPDATE\nNo further updates are scheduled — the incident is closed.");
-  } else {
-    const remaining = formatDuration(Math.abs(cadence.remainingMs));
-    const prefix = cadence.remainingMs < 0 ? "overdue by" : "in";
-    blocks.push(
-      `NEXT UPDATE\nNext update due ${formatDateTime(cadence.dueAt, tz)} (${prefix} ${remaining}).`,
-    );
-  }
-
-  if (type !== "initial" && (audience === "technical" || audience === "management")) {
+  if (type !== "initial" && isInternal) {
     const { callLink, dialIn, chatChannel } = incident.bridge;
     if (callLink || dialIn || chatChannel) {
       blocks.push(
@@ -187,12 +269,6 @@ export function generateUpdate(
     }
   }
 
-  const contactKind = isClient ? "client_contact" : "incident_commander";
-  const contact = incident.roles.find((role) => role.kind === contactKind);
-  blocks.push(
-    `CONTACT\n${contact?.person || "Unassigned"} — ${ROLE_LABELS[contactKind]}` +
-      `${contact?.contact ? ` (${humanise(contact.contact)})` : ""}`,
-  );
-
+  blocks.push(contactBlock("incident_commander"));
   return `${blocks.join("\n\n")}\n`;
 }

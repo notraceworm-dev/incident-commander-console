@@ -34,7 +34,8 @@ describe("actionsCsv", () => {
   it("handles an action with no workstream", () => {
     const incident = sampleIncidentFixture();
     const rows = parseCsv(actionsCsv({ ...incident, actions: [{ ...incident.actions[0], workstreamId: null }] }));
-    expect(rows[1][2]).toBe("");
+    const workstreamIndex = rows[0].indexOf("Workstream");
+    expect(rows[1][workstreamIndex]).toBe("");
   });
 });
 

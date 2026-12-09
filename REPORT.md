@@ -4,16 +4,27 @@
 
 A complete P1/P2 incident commander war-room app for the SOC Toolkit, built with Vite, React, TypeScript (strict), Tailwind CSS v4 and zod, with no runtime network access.
 
-- **Domain model** (`src/data/schema.ts`): incidents, priorities P1/P2, seven phases, seven roles, workstreams, actions, decisions, sent updates, append-only events, cadence and SLA targets, all validated with zod. Times are ISO UTC.
-- **Pure logic** (`src/lib/`): duration/countdown formatting with zones, defang/refang, RFC 4180 CSV with formula-injection hardening, cadence and priority-reset maths, SLA computation (met/missed/pending), overdue detection and sorting, immutable event appends, incident operations, audience- and type-specific update generation, and Markdown/JSON/CSV exporters.
+- **Domain model** (`src/data/schema.ts`): incidents, priorities P1/P2, seven phases, seven roles, explicitly-marked malicious indicators, workstreams, actions and decision-needed items, decisions, sent updates, append-only events, cadence and SLA targets, all validated with zod. Times are ISO UTC; older stored records gain safe defaults for the newer fields.
+- **Pure logic** (`src/lib/`): duration/countdown formatting with zones, IOC-only defanging plus refang, RFC 4180 CSV with formula-injection hardening, cadence and priority-reset maths, SLA computation (met/missed/pending), overdue detection and sorting, immutable event appends, incident operations, audience- and type-specific update generation with absolute times only, and Markdown/JSON/CSV exporters.
 - **Incident list and declare wizard**: active/closed tables, a two-step zod-validated wizard, explicit “Load sample incident”, and “Clear all data”.
-- **War room**: case/title/client, priority and phase badges, live elapsed time, a large next-update countdown (green/ok, amber at five minutes, red overdue), SLA strip, inline-editable summary/hypothesis/impact, roles, workstream board, sortable actions with overdue-first and quick add, decisions, bridge details, latest event log, logged phase/priority changes, cadence/SLA settings, presentation mode, optional Web Audio beep (off by default) and browser notifications with a permission request.
-- **Update composer**: 5 update types × 4 audiences generated from live state, editable, copy as plain text or Markdown, and “Mark as sent” which logs the update and restarts the countdown.
+- **War room**: case/title/client, priority and phase badges, live elapsed time, a large next-update countdown (green/ok, amber at five minutes, red overdue), SLA strip, inline-editable summary/hypothesis/impact, roles, a Known IOCs panel, workstream board, sortable actions with overdue-first and quick add (including Decision needed), decisions, bridge details, latest event log, logged phase/priority changes, cadence/SLA settings, presentation mode, optional Web Audio beep (off by default) and browser notifications with a permission request.
+- **Update composer**: 5 update types × 4 audiences generated from live state, editable, copy as plain text or Markdown, and “Mark as sent” which logs the update and restarts the countdown. Technical and management updates put overdue actions first with absolute due times; client updates group them without past target times; executive updates carry a three-sentence situation, business impact, what has been contained, top risks and decisions needed with deadlines.
 - **Timeline**: append-only log with type filter, search, manual entries, CSV/JSON export and copy.
-- **Post-incident package**: unlocked on close, with final summary and Markdown/JSON preview, copy and download, plus reopen.
-- **Sample data**: fictional Contoso Health P1 with 7 roles, 5 workstreams, 12 actions (several overdue), 4 decisions, 3 sent updates and relative times.
-- **Tests**: 148 Vitest tests (19 files), including unit tests for every exported `src/lib` function, hostile-input fixtures, update-text snapshots for every type and audience, and component tests for every main screen through `App`.
+- **Post-incident package**: unlocked on close, with final summary, known IOCs and Markdown/JSON preview, copy and download, plus reopen.
+- **Sample data**: fictional Contoso Health P1 with 7 roles, 5 workstreams, 12 actions (2 overdue, 4 done, 2 pending executive decisions), 4 decisions, 4 known IOCs, 3 sent updates and relative times.
+- **Tests**: 167 Vitest tests (19 files), including unit tests for every exported `src/lib` function, hostile-input fixtures, update-text snapshots for every type and audience, per-audience overdue/contact/IOC assertions, sample consistency checks, and component tests for every main screen through `App`.
 - **Docs and repo**: README, MIT LICENSE, real screenshots in `docs/`, git history, this report.
+
+## Supervisor review round 1
+
+Received **NOT ACCEPTED** with all gates passing and six required changes. All six were addressed:
+
+1. **Defanging only malicious indicators.** Added an explicit Known IOCs list (IP, domain, URL, hash, other) to the incident, with add/remove UI, copying the real value and an `ioc_update` event. Display and generated prose now defang only values on that list (`defangKnownIocs`), leaving contact emails, bridge links, internal hostnames and RFC 1918 addresses untouched. Machine-readable CSV/JSON exports stay real. Tests assert a usable `@example.com` contact line in every audience, `10.20.14.77` never defanged, and marked IOCs defanged in prose.
+2. **Overdue/past items.** Technical and management updates list overdue actions first as `OVERDUE — … — was due <absolute time>`; client updates group them under “In progress (taking longer than planned)” with no times at all, and the duplicate “Next steps” section is gone. Executive updates never list ordinary action targets. Tests cover each audience at a fixed `now`.
+3. **No relative times in updates.** Removed countdown and elapsed-duration text from generated updates; next-update lines use absolute times with zone, and an overdue cadence is described without a countdown. Tests reject `(in …`, `overdue by` and `Elapsed:` in the generated text.
+4. **Executive content.** The executive update now contains a 2–3 sentence situation, business impact, what has been contained (completed containment actions with completion times), top risks derived from blocked workstreams/overdue actions/unconfirmed containment, decisions needed from the executive with owner and deadline, and the next update time — no open-action count and no task list. “Decision needed” is now an action type with an owner and deadline; the sample has two.
+5. **Sample consistency.** Isolation and privileged-account reset are now Done with completion times after the matching decision/workstream note; two different actions remain genuinely overdue. A sample test fails if any non-done action title appears in a decision, and checks that the “isolated” and “12 privileged accounts reset” notes correspond to Done actions.
+6. **Verification.** Lint, typecheck, tests, coverage and build were re-run; the fresh results are in the section below, the new commits are on the current branch, and no server process from this folder remains.
 
 ## Acceptance checklist
 
@@ -24,7 +35,7 @@ Copied from `BRIEF.md` section 5:
 - [x] **Roles, workstreams, actions (quick add, overdue first), decisions, inline summary edit, logged phase/priority changes.** — All present; phase and priority require a reason and append events; a priority change resets the cadence anchor.
 - [x] **Update composer: 5 types × 4 audiences generated from live data, editable, mark as sent resets the cadence.** — Verified by component tests and unit tests for all 20 combinations; snapshots cover 5 types for technical and 4 audiences for periodic.
 - [x] **Immutable event log with filters and export; post-incident package.** — Events are frozen and only appended; timeline filters by type and text; CSV/JSON exports; Markdown/JSON after close.
-- [x] **STANDARDS.md fully met (theme, privacy, accessibility, tests ≥90 %, README, git, REPORT.md).** — Theme copied unchanged and imported after Tailwind; no network requests, no HTML injection, defanged display, CSV hardening, localStorage with schemaVersion and clear-all; labelled controls and focus rings; coverage is 100 % lines / 93.55 % branches for `src/lib`; README, LICENSE, git commits and this report exist.
+- [x] **STANDARDS.md fully met (theme, privacy, accessibility, tests ≥90 %, README, git, REPORT.md).** — Theme copied unchanged and imported after Tailwind; no network requests, no HTML injection, IOC-only defanging of human-readable prose, CSV hardening, localStorage with schemaVersion and clear-all; labelled controls and focus rings; coverage is 100 % lines / 92.32 % branches for `src/lib`; README, LICENSE, git commits and this report exist.
 
 ## Commands and results
 
@@ -41,42 +52,42 @@ Run from the app folder on Node 26.13.1 / npm 11.20.0:
 
 === TEST ===
  Test Files  19 passed (19)
-      Tests  148 passed (148)
-   Duration  10.11s
+      Tests  167 passed (167)
 
 === COVERAGE ===
  Test Files  19 passed (19)
-      Tests  148 passed (148)
-All files         |   99.61 |    93.55 |     100 |     100 |
-Statements   : 99.61% ( 521/523 )
-Branches     : 93.55% ( 363/388 )
-Functions    : 100% ( 111/111 )
-Lines        : 100% ( 448/448 )
+      Tests  167 passed (167)
+All files         |   99.66 |    92.32 |     100 |     100 |
+Statements   : 99.66% ( 591/593 )
+Branches     : 92.32% ( 397/430 )
+Functions    : 100% ( 132/132 )
+Lines        : 100% ( 505/505 )
 
 === BUILD ===
-dist/index.html                   0.63 kB │ gzip:   0.37 kB
-dist/assets/index-C2KiucA8.css   19.95 kB │ gzip:   5.19 kB
-dist/assets/index-Cz42-O_T.js   418.31 kB │ gzip: 122.06 kB
-✓ built in 1.20s
+dist/index.html                   0.63 kB │ gzip:   0.38 kB
+dist/assets/index-DkXJ-cFj.css   20.42 kB │ gzip:   5.26 kB
+dist/assets/index-B9TB2DB4.js   426.68 kB │ gzip: 124.27 kB
+✓ built in 1.24s
 ```
 
 Additional checks:
 
 - `npm ci` from a clean directory using `package-lock.json` succeeded with 0 vulnerabilities (clean-install check without deleting the working `node_modules`).
-- `npm run preview -- --port 0` was started and the final built page was loaded in headless Chrome: the DOM contained “Incident Commander Console”, “Major incidents”, “No incidents yet” and “Clear all data”, with no uncaught page errors; an earlier interactive run captured page errors as an empty array and rendered the sample war room with an amber countdown and IST-labelled timestamps.
-- Screenshots are real captures of the built app: `docs/screenshot.png` (full war room) and `docs/screenshot-presentation.png`.
-- Every preview server was stopped. Ports used during the session (57628, 60274, 58075, 57784, 50751, 62306) were checked and no listener remains.
+- `npm run preview -- --port 0` served the final bundle on `http://localhost:61779/`. In a real Chromium session at 1440×1000 the incident list rendered empty, “Load sample incident” opened the Contoso P1 war room, the page reported `scrollWidth === clientWidth` (1425), and `window.__errs` stayed empty through load, sample creation and tab switches.
+- The executive and client update texts were read back from the live composer: executive sections present, two decisions with IST deadlines, no open-action list; client has one “What happens next” section, the overdue group without past times, a working `elena.petrova@example.com` contact line, defanged `203[.]0[.]113[.]45` and a real `10.20.14.77`.
+- Screenshots are real captures of the final build: `docs/screenshot.png` (war room) and `docs/screenshot-presentation.png`.
+- Every preview server was stopped; no process from this folder remains (checked with `netstat`/`tasklist` before finishing).
 
 ## Known gaps or deviations
 
+- **Technical overdue lines omit the elapsed minutes.** The review’s example was `OVERDUE since 07:50 IST (25 min)`, but requirement 3 forbids relative times in text that may be forwarded. The generator therefore uses `OVERDUE since 09 Dec 2026, 08:00 IST — …` (absolute only) and leaves the minute count to the UI.
 - **SLA acknowledgement is derived, not a separate button.** The acknowledge target is met by the first phase change out of Declared or the first update sent, whichever is earliest. This is documented in `src/lib/sla.ts` and unit-tested, but there is no dedicated “Acknowledge incident” action.
-- **Sound and notification transitions are not covered by automated tests.** jsdom has no Web Audio or Notification implementation; the code is guarded and the sound is off by default. The permission button and the overdue transition were not exercised in a real browser before the automation harness became unstable under parallel builds.
-- **Update-text defanging differs by audience by design.** The Technical team update keeps real hostnames and IP addresses; Management, Executive/CISO and Client updates are defanged. Machine-readable exports (CSV/JSON) always keep real values. This is a deliberate interpretation of the standards, noted in the composer UI.
+- **Sound and notification transitions are not covered by automated tests.** jsdom has no Web Audio or Notification implementation; the code is guarded and the sound is off by default. The permission button and the overdue transition were exercised manually in the browser but are not asserted in CI.
 - **Post-incident Markdown is shown in a `<pre>` block**, not rendered HTML. This avoids any HTML injection path; the file download is the real Markdown artifact.
 - **Presentation mode is the same war-room screen enlarged** (bigger countdown, metrics, panel headings and 1.12 zoom), not a separate view.
 - **No single-incident delete.** The standards require “Clear all data”, which exists with confirmation; individual incidents are kept to preserve the audit trail.
-- **Final browser check used headless Chrome DOM dump.** The interactive browser harness became unresponsive while several SOC apps were being built in parallel; the final bundle was verified with `chrome --headless --dump-dom` (exit 0, expected app text), and screenshots were captured before that harness issue. No page errors were reported in the interactive runs.
 - **The sample incident’s SLA targets are all met**, so the sample does not demonstrate a missed target; missed and pending states are covered by unit tests and occur naturally on new or neglected incidents.
+- **IOC values stay real in logs and exports.** Known IOC entries are defanged only in human-readable prose and on screen; the event log, CSV and JSON retain the real values because they are the audit trail/tooling output. The IOC panel offers “Copy value” for the real indicator.
 
 ## How to run
 

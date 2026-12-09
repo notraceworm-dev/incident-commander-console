@@ -172,7 +172,7 @@ export default function Composer({ incident, onMarkSent, onNavigate, onBack }: P
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs text-accent">Show text</summary>
                     <p className="mt-2 whitespace-pre-wrap text-xs text-fg">
-                      <SafeText text={update.text} multiline />
+                      <SafeText text={update.text} iocs={incident.iocs} multiline />
                     </p>
                     <div className="mt-2">
                       <CopyButton className="btn btn-ghost px-2 py-1 text-xs" text={update.text} label="Copy" />

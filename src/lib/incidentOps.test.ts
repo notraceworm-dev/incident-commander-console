@@ -4,6 +4,7 @@ import {
   DEFAULT_SLA,
   addAction,
   addDecision,
+  addIoc,
   addNote,
   addWorkstream,
   changePhase,
@@ -13,6 +14,7 @@ import {
   makeCaseNumber,
   markUpdateSent,
   phaseIndex,
+  removeIoc,
   reopenIncident,
   setActionStatus,
   updateBridge,
@@ -172,8 +174,26 @@ describe("actions", () => {
       author,
       later,
     );
-    expect(updated.actions[0]).toMatchObject({ status: "open", completedAt: null, priority: "high" });
+    expect(updated.actions[0]).toMatchObject({ status: "open", completedAt: null, priority: "high", kind: "action" });
     expect(updated.events.at(-1)?.type).toBe("action_add");
+  });
+
+  it("can add a decision-needed item for the executive", () => {
+    const updated = addAction(
+      base(),
+      {
+        title: "Approve notifying the cyber insurer",
+        owner: "Aisha Khan",
+        workstreamId: null,
+        priority: "high",
+        dueAt: later,
+        kind: "decision",
+      },
+      author,
+      later,
+    );
+    expect(updated.actions[0].kind).toBe("decision");
+    expect(updated.events.at(-1)?.message).toContain("Decision needed added");
   });
 
   it("completes and reopens an action", () => {
@@ -236,6 +256,24 @@ describe("decisions, notes and editable fields", () => {
   it("requires text for a note", () => {
     expect(() => addNote(base(), "   ", author, later)).toThrow(/note/i);
     expect(addNote(base(), "Bridge reissued", author, later).events.at(-1)?.message).toBe("Bridge reissued");
+  });
+
+  it("adds and removes known IOCs with events", () => {
+    expect(() => addIoc(base(), { type: "ip", value: " ", note: "" }, author, later)).toThrow(/value/i);
+    const withIoc = addIoc(
+      base(),
+      { type: "ip", value: " 203.0.113.45 ", note: "Beacon destination" },
+      author,
+      later,
+    );
+    expect(withIoc.iocs[0]).toMatchObject({ type: "ip", value: "203.0.113.45", note: "Beacon destination" });
+    expect(withIoc.events.at(-1)?.type).toBe("ioc_update");
+    const noNote = addIoc(withIoc, { type: "domain", value: "bad.example.net", note: "" }, author, later);
+    expect(noNote.events.at(-1)?.message).toBe("IOC added: bad.example.net");
+    const removed = removeIoc(withIoc, withIoc.iocs[0].id, author, later);
+    expect(removed.iocs).toHaveLength(0);
+    expect(removed.events.at(-1)?.message).toContain("IOC removed");
+    expect(() => removeIoc(withIoc, "missing", author, later)).toThrow(/Unknown IOC/);
   });
 });
 

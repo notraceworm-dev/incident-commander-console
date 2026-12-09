@@ -10,6 +10,7 @@ function action(overrides: Partial<IncidentAction>): IncidentAction {
     owner: "Alex Chen",
     workstreamId: null,
     priority: "medium",
+    kind: "action",
     dueAt: new Date(FIXED_NOW + 60 * 60_000).toISOString(),
     status: "open",
     createdAt: new Date(FIXED_NOW - 60 * 60_000).toISOString(),

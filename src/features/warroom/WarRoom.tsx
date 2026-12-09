@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import type { ActionPriority, ActionStatus, Bridge, MajorIncident, Phase, Priority } from "../../data/schema";
+import type { ActionStatus, Bridge, MajorIncident, Phase, Priority } from "../../data/schema";
 import { cadenceInfo } from "../../lib/cadence";
 import { useAlerts } from "../../hooks/useAlerts";
 import { useNow } from "../../hooks/useNow";
 import {
   addAction,
   addDecision,
+  addIoc,
   addWorkstream,
   changePhase,
   changePriority,
   closeIncident,
+  removeIoc,
   reopenIncident,
   setActionStatus,
   updateBridge,
@@ -24,10 +26,11 @@ import {
 import IncidentTabs, { type IncidentSection } from "../IncidentTabs";
 import WarRoomHeader from "./WarRoomHeader";
 import SummaryPanel from "./SummaryPanel";
-import ActionsPanel from "./ActionsPanel";
+import ActionsPanel, { type NewActionInput } from "./ActionsPanel";
 import WorkstreamsPanel from "./WorkstreamsPanel";
 import { BridgePanel, RolesPanel } from "./PeoplePanels";
 import { DecisionsPanel, LatestLogPanel } from "./LogPanels";
+import IocsPanel from "./IocsPanel";
 import { CloseDialog, PhaseDialog, PriorityDialog } from "./WarRoomDialogs";
 import { SettingsDialog, ShortcutsDialog } from "./SettingsDialogs";
 
@@ -150,13 +153,7 @@ export default function WarRoom({ incident, onUpdate, onNavigate, onBack }: Prop
             <ActionsPanel
               incident={incident}
               now={now}
-              onAdd={(input: {
-                title: string;
-                owner: string;
-                workstreamId: string | null;
-                priority: ActionPriority;
-                dueAt: string;
-              }) => {
+              onAdd={(input: NewActionInput) => {
                 const at = stamp();
                 onUpdate((current) => addAction(current, input, author, at));
               }}
@@ -178,6 +175,17 @@ export default function WarRoom({ incident, onUpdate, onNavigate, onBack }: Prop
                     current,
                   ),
                 );
+              }}
+            />
+            <IocsPanel
+              incident={incident}
+              onAdd={(input) => {
+                const at = stamp();
+                onUpdate((current) => addIoc(current, input, author, at));
+              }}
+              onRemove={(iocId) => {
+                const at = stamp();
+                onUpdate((current) => removeIoc(current, iocId, author, at));
               }}
             />
             <DecisionsPanel

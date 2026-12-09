@@ -167,7 +167,7 @@ export default function TimelineView({ incident, onUpdate, onNavigate, onBack }:
                     <SafeText text={event.author} />
                   </td>
                   <td className="log-line">
-                    <SafeText text={event.message} multiline />
+                    <SafeText text={event.message} iocs={incident.iocs} multiline />
                   </td>
                 </tr>
               ))}

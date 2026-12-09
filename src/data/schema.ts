@@ -65,6 +65,14 @@ export const WORKSTREAM_LABELS: Record<WorkstreamStatus, string> = {
 export const ActionPriority = z.enum(["high", "medium", "low"]);
 export type ActionPriority = z.infer<typeof ActionPriority>;
 
+export const ActionKind = z.enum(["action", "decision"]);
+export type ActionKind = z.infer<typeof ActionKind>;
+
+export const ACTION_KIND_LABELS: Record<ActionKind, string> = {
+  action: "Action",
+  decision: "Decision needed",
+};
+
 export const ActionStatus = z.enum(["open", "in_progress", "done"]);
 export type ActionStatus = z.infer<typeof ActionStatus>;
 
@@ -106,6 +114,7 @@ export const EventType = z.enum([
   "decision",
   "update_sent",
   "summary",
+  "ioc_update",
   "closed",
   "note",
 ]);
@@ -122,6 +131,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   decision: "Decision",
   update_sent: "Update sent",
   summary: "Summary",
+  ioc_update: "IOC",
   closed: "Closed",
   note: "Note",
 };
@@ -147,12 +157,32 @@ export const WorkstreamSchema = z.object({
 });
 export type Workstream = z.infer<typeof WorkstreamSchema>;
 
+export const IocType = z.enum(["ip", "domain", "url", "hash", "other"]);
+export type IocType = z.infer<typeof IocType>;
+
+export const IOC_TYPE_LABELS: Record<IocType, string> = {
+  ip: "IP address",
+  domain: "Domain",
+  url: "URL",
+  hash: "Hash",
+  other: "Other",
+};
+
+export const IocSchema = z.object({
+  id: z.string().min(1).max(80),
+  type: IocType,
+  value: z.string().min(1).max(500),
+  note: z.string().max(500),
+});
+export type Ioc = z.infer<typeof IocSchema>;
+
 export const ActionSchema = z.object({
   id: z.string().min(1).max(80),
   title: lineText,
   owner: lineText,
   workstreamId: z.string().max(80).nullable(),
   priority: ActionPriority,
+  kind: ActionKind.default("action"),
   dueAt: isoDate,
   status: ActionStatus,
   createdAt: isoDate,
@@ -220,6 +250,7 @@ export const IncidentSchema = z.object({
   impact: shortText,
   bridge: BridgeSchema,
   roles: z.array(RoleSchema).max(20),
+  iocs: z.array(IocSchema).max(100).default([]),
   workstreams: z.array(WorkstreamSchema).max(50),
   actions: z.array(ActionSchema).max(500),
   decisions: z.array(DecisionSchema).max(500),

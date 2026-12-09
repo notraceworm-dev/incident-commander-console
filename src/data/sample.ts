@@ -1,7 +1,8 @@
-import type { MajorIncident } from "./schema";
+import type { ActionKind, MajorIncident } from "./schema";
 import {
   addAction,
   addDecision,
+  addIoc,
   addWorkstream,
   changePhase,
   createIncident,
@@ -29,9 +30,10 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
       priority: "P1",
       commander: ic,
       summary:
-        "The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, " +
-        "followed by privileged account logons from an unmanaged workstation (10.20.14.77). Three file servers " +
-        "show renamed files with a .locked extension. No data exfiltration has been confirmed yet.",
+        "The EDR platform flagged Cobalt Strike beacon-like activity on FIN-SRV-02 and FIN-SRV-03, with callbacks " +
+        "to 203.0.113.45 and cdn-sync.example.net. Privileged account logons came from an unmanaged workstation " +
+        "(10.20.14.77), and three file servers show renamed files with a .locked extension. No data exfiltration " +
+        "has been confirmed yet.",
       hypothesis:
         "A stolen privileged credential is being used to stage ransomware on the finance file servers. The actor " +
         "appears to be moving laterally from an unmanaged workstation before deploying the payload.",
@@ -84,6 +86,30 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
     at(69),
   );
 
+  incident = addIoc(incident, { type: "ip", value: "203.0.113.45", note: "Beacon destination in proxy logs" }, ic, at(69));
+  incident = addIoc(
+    incident,
+    { type: "domain", value: "cdn-sync.example.net", note: "Beacon host resolved from FIN-SRV-02" },
+    ic,
+    at(69),
+  );
+  incident = addIoc(
+    incident,
+    { type: "url", value: "https://cdn-sync.example.net/update.ps1", note: "Stager URL blocked at the proxy" },
+    ic,
+    at(68),
+  );
+  incident = addIoc(
+    incident,
+    {
+      type: "hash",
+      value: "6f1d2c9b7a4e8f305d6c1b9a2e7f4c8d3a6b1e9f2c5d8a7b4e1f6c3a9d2b5e8f",
+      note: "SHA-256 of the stager seen on FIN-SRV-02",
+    },
+    ic,
+    at(68),
+  );
+
   const addWs = (name: string, owner: string): string => {
     incident = addWorkstream(incident, { name, owner }, ic, at(68));
     const created = incident.workstreams.find((workstream) => workstream.name === name);
@@ -116,8 +142,14 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
     priority: "high" | "medium" | "low",
     dueInMinutes: number,
     createdAt: number,
+    kind: ActionKind = "action",
   ): string => {
-    incident = addAction(incident, { title, owner, workstreamId, priority, dueAt: at(-dueInMinutes) }, ic, at(createdAt));
+    incident = addAction(
+      incident,
+      { title, owner, workstreamId, priority, dueAt: at(-dueInMinutes), kind },
+      ic,
+      at(createdAt),
+    );
     const created = incident.actions.find((action) => action.title === title);
     if (!created) throw new Error(`sample action missing: ${title}`);
     return created.id;
@@ -125,16 +157,16 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
 
   const isolate = addSampleAction("Isolate FIN-SRV-02 and FIN-SRV-03", "Marcus Webb", endpoint, "high", -25, 66);
   const resetAccounts = addSampleAction("Reset 12 privileged accounts", "Dana Ilyas", identity, "high", -10, 65);
-  addSampleAction("Purge 214 malicious messages from mailboxes", "Sam Okafor", email, "medium", -15, 64);
+  const purgeMail = addSampleAction("Purge 214 malicious messages from mailboxes", "Sam Okafor", email, "medium", -15, 64);
   const memoryCapture = addSampleAction("Capture memory on FIN-SRV-02", "Lena Fischer", forensics, "high", -40, 63);
-  addSampleAction("Notify the cyber insurer", "Aisha Khan", comms, "medium", 90, 62);
   const mailboxRule = addSampleAction("Review inbox rule scope across 12 accounts", "Sam Okafor", email, "high", -5, 61);
   const telemetry = addSampleAction("Collect EDR telemetry from 41 hosts", "Marcus Webb", endpoint, "medium", 30, 60);
-  addSampleAction("Rotate service account credentials", "Dana Ilyas", identity, "high", 60, 59);
+  addSampleAction("Rotate service credentials", "Dana Ilyas", identity, "high", 60, 59);
   addSampleAction("Preserve firewall and proxy logs for 10.20.14.77", "Lena Fischer", forensics, "low", 120, 58);
   const draftClient = addSampleAction("Draft the initial client notification", "Ravi Menon", comms, "high", -15, 57);
   const backups = addSampleAction("Validate backups for the finance file share", "Marcus Webb", endpoint, "medium", 75, 56);
-  const impactStatement = addSampleAction("Agree the business impact statement", "Ravi Menon", comms, "medium", 45, 55);
+  addSampleAction("Approve notifying the cyber insurer", "Aisha Khan", comms, "high", 30, 55, "decision");
+  addSampleAction("Approve weekend overtime for restoration", "Aisha Khan", comms, "medium", 45, 54, "decision");
 
   incident = setActionStatus(incident, draftClient, "done", "Ravi Menon", at(52));
 
@@ -149,7 +181,7 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
     at(44),
   );
   incident = changePhase(incident, "Contained", "Both affected servers isolated; no further beacon traffic observed.", ic, at(43));
-  incident = setActionStatus(incident, isolate, "in_progress", "Marcus Webb", at(43));
+  incident = setActionStatus(incident, isolate, "done", "Marcus Webb", at(42));
   incident = setActionStatus(incident, mailboxRule, "in_progress", "Sam Okafor", at(41));
 
   incident = markUpdateSent(
@@ -174,10 +206,10 @@ export function createSampleIncident(nowMs: number = Date.now()): MajorIncident 
   );
 
   incident = setActionStatus(incident, telemetry, "in_progress", "Marcus Webb", at(39));
-  incident = setActionStatus(incident, resetAccounts, "in_progress", "Dana Ilyas", at(38));
+  incident = setActionStatus(incident, resetAccounts, "done", "Dana Ilyas", at(38));
+  incident = setActionStatus(incident, purgeMail, "in_progress", "Sam Okafor", at(37));
   incident = setActionStatus(incident, memoryCapture, "done", "Lena Fischer", at(36));
   incident = setActionStatus(incident, backups, "in_progress", "Marcus Webb", at(35));
-  incident = setActionStatus(incident, impactStatement, "in_progress", "Ravi Menon", at(34));
 
   incident = addDecision(
     incident,

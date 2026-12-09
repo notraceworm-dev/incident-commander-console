@@ -38,11 +38,11 @@ export function DecisionsPanel({
                 {formatTime(decision.at)} · <SafeText text={decision.madeBy} />
               </div>
               <p className="text-sm font-medium">
-                <SafeText text={decision.decision} multiline />
+                <SafeText text={decision.decision} iocs={incident.iocs} multiline />
               </p>
               {decision.rationale && (
                 <p className="text-xs text-muted">
-                  <SafeText text={decision.rationale} multiline />
+                  <SafeText text={decision.rationale} iocs={incident.iocs} multiline />
                 </p>
               )}
             </li>
@@ -168,7 +168,7 @@ export function LatestLogPanel({
           <li key={event.id} className="log-line">
             <span className="text-muted">{formatDateTime(event.at)}</span>{" "}
             <span className="text-accent">[{EVENT_TYPE_LABELS[event.type]}]</span>{" "}
-            <SafeText text={event.message} />
+            <SafeText text={event.message} iocs={incident.iocs} />
           </li>
         ))}
         {latest.length === 0 && <li className="text-sm text-muted">No events yet.</li>}

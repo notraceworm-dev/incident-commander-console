@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ActionPriority, Phase, Priority, WorkstreamStatus } from "./schema";
+import { ActionPriority, IocType, Phase, Priority, WorkstreamStatus } from "./schema";
 import { isHttpUrl } from "../lib/text";
 
 const dueDate = z
@@ -47,6 +47,39 @@ export const noteFormSchema = z.object({
   text: z.string().trim().min(2, "Write the entry").max(4000),
   author: z.string().trim().min(1, "Who is recording this?").max(120),
 });
+
+export const iocFormSchema = z
+  .object({
+    type: IocType,
+    value: z.string().trim().min(3, "Enter the indicator").max(500),
+    note: z.string().trim().max(500),
+  })
+  .superRefine(({ type, value }, context) => {
+    const valid =
+      type === "url"
+        ? isHttpUrl(value)
+        : type === "ip"
+          ? /^\d{1,3}(\.\d{1,3}){3}$/.test(value)
+          : type === "hash"
+            ? /^[a-f0-9]{32,64}$/i.test(value)
+            : type === "domain"
+              ? /^(?=.{3,253}$)([a-z0-9-]+\.)+[a-z]{2,63}$/i.test(value)
+              : true;
+    if (!valid) {
+      context.addIssue({
+        code: "custom",
+        path: ["value"],
+        message:
+          type === "url"
+            ? "Enter a full http(s) URL"
+            : type === "ip"
+              ? "Enter a dotted IPv4 address"
+              : type === "hash"
+                ? "Enter a 32–64 character hex hash"
+                : "Enter a domain name such as bad.example.com",
+      });
+    }
+  });
 
 export const workstreamFormSchema = z.object({
   name: z.string().trim().min(2, "Name the workstream").max(120),

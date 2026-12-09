@@ -13,6 +13,8 @@ describe("createSampleIncident", () => {
     expect(incident.actions).toHaveLength(12);
     expect(incident.decisions).toHaveLength(4);
     expect(incident.updates).toHaveLength(3);
+    expect(incident.iocs).toHaveLength(4);
+    expect(incident.actions.filter((action) => action.kind === "decision")).toHaveLength(2);
   });
 
   it("uses relative times so the countdown is live", () => {
@@ -22,10 +24,33 @@ describe("createSampleIncident", () => {
     expect(cadence.remainingMs).toBe(3 * 60_000);
   });
 
-  it("contains overdue and completed actions", () => {
+  it("contains genuinely overdue and completed actions", () => {
     const timings = incident.actions.map((action) => actionTiming(action, FIXED_NOW));
     expect(timings.filter((timing) => timing === "overdue").length).toBeGreaterThanOrEqual(2);
-    expect(timings.filter((timing) => timing === "done").length).toBeGreaterThanOrEqual(1);
+    expect(timings.filter((timing) => timing === "done").length).toBeGreaterThanOrEqual(4);
+    for (const action of incident.actions.filter((item) => item.status === "done")) {
+      expect(action.completedAt).not.toBeNull();
+      expect(Date.parse(action.completedAt ?? "")).toBeGreaterThanOrEqual(Date.parse(action.createdAt));
+    }
+  });
+
+  it("does not leave work open when a decision or workstream says it is done", () => {
+    // The reviewer's rule: an action whose title matches a decision must be Done.
+    for (const action of incident.actions.filter((item) => item.status !== "done")) {
+      for (const decision of incident.decisions) {
+        expect(decision.decision.toLowerCase()).not.toContain(action.title.toLowerCase());
+      }
+    }
+    const byTitle = (title: string) => {
+      const found = incident.actions.find((action) => action.title === title);
+      expect(found).toBeDefined();
+      return found;
+    };
+    expect(byTitle("Isolate FIN-SRV-02 and FIN-SRV-03")?.status).toBe("done");
+    expect(byTitle("Reset 12 privileged accounts")?.status).toBe("done");
+    expect(incident.decisions.some((decision) => decision.decision.includes("Isolate FIN-SRV-02"))).toBe(true);
+    const identity = incident.workstreams.find((workstream) => workstream.name === "Identity");
+    expect(identity?.note).toContain("12 privileged accounts reset");
   });
 
   it("keeps the event log in chronological order with an append-only shape", () => {
@@ -41,6 +66,7 @@ describe("createSampleIncident", () => {
     expect(text).toContain("Contoso Health");
     expect(text).toContain("example.com");
     expect(text).toContain("10.20.14.77");
+    expect(text).toContain("203.0.113.45");
     expect(text).not.toMatch(/192\.168\.|8\.8\.8\.8/);
   });
 

@@ -47,14 +47,14 @@ export default function WorkstreamsPanel({ incident, onUpdate, onAdd }: Props) {
                 {items.map((workstream) => (
                   <article key={workstream.id} className="rounded-lg border border-line bg-bg/40 p-3">
                     <h3 className="text-sm font-semibold">
-                      <SafeText text={workstream.name} />
+                      <SafeText text={workstream.name} iocs={incident.iocs} />
                     </h3>
                     <p className="text-xs text-muted">
                       {workstream.owner ? <SafeText text={workstream.owner} /> : "Unassigned"}
                     </p>
                     {workstream.note && (
                       <p className="mt-1 text-xs text-fg">
-                        <SafeText text={workstream.note} multiline />
+                        <SafeText text={workstream.note} iocs={incident.iocs} multiline />
                       </p>
                     )}
                     <p className="mt-1 text-[0.68rem] text-faint">updated {formatDateTime(workstream.updatedAt)}</p>

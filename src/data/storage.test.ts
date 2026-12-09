@@ -28,6 +28,18 @@ describe("storage", () => {
     expect(saveStore(invalid)).toBe(false);
   });
 
+  it("fills defaults for records saved before IOCs and action kinds existed", () => {
+    const legacy = JSON.parse(JSON.stringify(sampleIncidentFixture())) as Record<string, unknown> & {
+      actions: Record<string, unknown>[];
+    };
+    delete legacy.iocs;
+    for (const action of legacy.actions) delete action.kind;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, incidents: [legacy] }));
+    const loaded = loadStore();
+    expect(loaded.incidents[0].iocs).toEqual([]);
+    expect(loaded.incidents[0].actions[0].kind).toBe("action");
+  });
+
   it("clears the key", () => {
     saveStore(emptyStore());
     clearStore();
