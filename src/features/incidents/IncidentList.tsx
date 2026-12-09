@@ -86,19 +86,25 @@ export default function IncidentList({ incidents, storageError, onOpen, onDeclar
             </h2>
             <IncidentTable incidents={closed} now={now} onOpen={onOpen} emptyText="No closed incidents yet." />
           </section>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-            <p className="text-xs text-faint">
-              Incident data, event logs and sent updates live under the localStorage key
-              incident-commander-console.v1. Nothing leaves this browser.
-            </p>
-            <button type="button" className="btn btn-danger" onClick={() => setConfirmClear(true)}>
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Clear all data
-            </button>
-          </div>
         </>
       )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        <p className="text-xs text-faint">
+          Incident data, event logs and sent updates live under the localStorage key
+          incident-commander-console.v1. Nothing leaves this browser.
+        </p>
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => setConfirmClear(true)}
+          disabled={incidents.length === 0}
+          title={incidents.length === 0 ? "Nothing stored yet" : "Delete every incident and log from this browser"}
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          Clear all data
+        </button>
+      </div>
 
       {wizardOpen && (
         <DeclareWizard
