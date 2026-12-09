@@ -1,0 +1,98 @@
+/* App-specific styles. Tokens come from soc-theme.css; no hex values here. */
+
+.warroom {
+  --metric-size: 1.75rem;
+}
+
+.countdown-value,
+.elapsed-value,
+.metric-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.countdown-value {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 700;
+}
+
+.elapsed-value {
+  font-size: var(--metric-size);
+  font-weight: 600;
+}
+
+.panel-heading {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.workstream-column {
+  min-height: 4rem;
+}
+
+/* Presentation mode: bigger panels and key numbers, readable across a room. */
+.warroom.presentation {
+  --metric-size: 2.5rem;
+}
+
+.warroom.presentation .warroom-content {
+  zoom: 1.12;
+}
+
+.warroom.presentation .countdown-value {
+  font-size: clamp(3rem, 6vw, 4.75rem);
+}
+
+.warroom.presentation .panel-heading {
+  font-size: 1.3rem;
+}
+
+.warroom.presentation .card {
+  border-width: 2px;
+}
+
+.warroom.presentation .text-sm,
+.warroom.presentation .text-xs {
+  font-size: 0.95rem;
+}
+
+.warroom.presentation .btn {
+  font-size: 1rem;
+}
+
+.log-line {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.scroll-panel {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
