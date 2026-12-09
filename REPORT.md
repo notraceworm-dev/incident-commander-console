@@ -55,17 +55,17 @@ Lines        : 100% ( 448/448 )
 
 === BUILD ===
 dist/index.html                   0.63 kB │ gzip:   0.37 kB
-dist/assets/index-Bl8v8jIZ.css   19.85 kB │ gzip:   5.08 kB
-dist/assets/index-Bx0-6ygd.js   418.16 kB │ gzip: 122.00 kB
-✓ built in 1.24s
+dist/assets/index-C2KiucA8.css   19.95 kB │ gzip:   5.19 kB
+dist/assets/index-Cz42-O_T.js   418.31 kB │ gzip: 122.06 kB
+✓ built in 1.20s
 ```
 
 Additional checks:
 
 - `npm ci` from a clean directory using `package-lock.json` succeeded with 0 vulnerabilities (clean-install check without deleting the working `node_modules`).
-- `npm run preview -- --port 0` was started and the built page was loaded in headless Chrome: the DOM contained “Incident Commander Console”, “Major incidents” and the empty-state copy; page-level error capture in an earlier interactive run was empty, and the war room (sample loaded) rendered with an amber countdown and IST-labelled timestamps.
+- `npm run preview -- --port 0` was started and the final built page was loaded in headless Chrome: the DOM contained “Incident Commander Console”, “Major incidents”, “No incidents yet” and “Clear all data”, with no uncaught page errors; an earlier interactive run captured page errors as an empty array and rendered the sample war room with an amber countdown and IST-labelled timestamps.
 - Screenshots are real captures of the built app: `docs/screenshot.png` (full war room) and `docs/screenshot-presentation.png`.
-- Every preview server was stopped. Ports used during the session (57628, 60274, 58075, 57784, 50751) were checked and no listener remains.
+- Every preview server was stopped. Ports used during the session (57628, 60274, 58075, 57784, 50751, 62306) were checked and no listener remains.
 
 ## Known gaps or deviations
 
