@@ -33,11 +33,11 @@ Run from the app folder on Node 26.13.1 / npm 11.20.0:
 ```
 === LINT ===
 > eslint .
-lint_exit=0
+(no output — 0 errors, 0 warnings, exit code 0)
 
 === TYPECHECK ===
 > tsc -b --noEmit
-tsc_exit=0
+(no output — exit code 0)
 
 === TEST ===
  Test Files  19 passed (19)
