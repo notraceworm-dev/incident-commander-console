@@ -42,6 +42,12 @@ You are building one app of the **SOC Toolkit**, a set of small browser-based to
 
 - Store times in UTC. **Every absolute time shown to the user carries its zone** (for example `14:03 IST`, `09:41 UTC`, `20:12 EST (client)`), using `Intl.DateTimeFormat` with `timeZoneName: "short"`. Never show an unlabelled time when more than one zone is involved (analyst, client, log source). Exports state the zone in a header or column name.
 
+## 4c. Query correctness (any app that ships KQL, SPL or PowerShell)
+
+- Every KQL template must compile with zero errors against real table schemas: copy the Kusto validation harness from `../04-detection-query-library` (`src/test/kusto.test.ts`, its loader and schema file) and add the tables you use with their real columns. Fill placeholders from fixtures before compiling.
+- SPL templates pass the SPL lint from `../05-playbook-runner`; PowerShell snippets pass its PowerShell lint (no `\` line continuations, known cmdlets only).
+- Placeholder values in queries are plain (`<sender-domain>`), never defanged.
+
 ## 5. Accessibility
 
 - Every input has a visible label or `aria-label`. Usable by keyboard alone, with visible focus rings (the theme provides them). Logical heading order. WCAG AA contrast (the theme meets it if you use the tokens).
