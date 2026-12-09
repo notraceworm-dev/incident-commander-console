@@ -65,8 +65,8 @@ Lines        : 100% ( 505/505 )
 
 === BUILD ===
 dist/index.html                   0.63 kB │ gzip:   0.38 kB
-dist/assets/index-DkXJ-cFj.css   20.42 kB │ gzip:   5.26 kB
-dist/assets/index-B9TB2DB4.js   426.68 kB │ gzip: 124.27 kB
+dist/assets/index-ChRFhV9P.css   19.95 kB │ gzip:   5.19 kB
+dist/assets/index-Bu7BGSgX.js   426.68 kB │ gzip: 124.27 kB
 ✓ built in 1.24s
 ```
 
